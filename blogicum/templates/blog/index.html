@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}
+  Лента записей
+{% endblock %}
+{% block content %}
+  <h1 class="mb-5">Лента записей</h1>
+  {% for post in post_list %}
+    <div class="card mb-4">
+      {% if post.image %}
+        <img src="{{ post.image.url }}" alt="{{ post.title }}" class="card-img-top">
+      {% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ post.title }}</h5>
+        <h6 class="card-subtitle mb-2 text-muted">
+          <small>
+            {{ post.pub_date|date:"d E Y" }} | {% if post.location and post.location.is_published %}{{ post.location.name }}{% else %}Планета Земля{% endif %}<br>
+            От автора @{{ post.author.username }} в категории 
+            <a href="{% url 'blog:category_page' post.category.slug %}" class="text-decoration-none">
+              {{ post.category.title }}
+            </a>
+          </small>
+        </h6>
+        <p><small><strong>Комментарии:</strong> ({{ post.comment_count }})</small></p>
+        <p class="card-text">{{ post.text|truncatewords:30 }}</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <a href="{% url 'blog:post_detail' post.id %}" class="btn btn-primary">Читать полный текст</a>
+          <small class="text-muted">Комментарии: ({{ post.comment_count }})</small>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  {% include "includes/paginator.html" %}
+{% endblock %}

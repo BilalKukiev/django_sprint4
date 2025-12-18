@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Категория: {{ category.title }} <small>({{ category.slug }})</small></h1>
+
+{% if post_list %}
+    <h2>Публикации в этой категории:</h2>
+    <ul>
+        {% for post in post_list %}
+            <li>
+                {% if post.image %}
+                  <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-fluid mb-3" style="max-width: 300px;">
+                {% endif %}
+                <h3><a href="{% url 'blog:post_detail' post.id %}">{{ post.title }}</a></h3>
+                <p>{{ post.text|truncatewords:30 }}</p>
+                <p>Дата публикации: {{ post.pub_date|date:"d E Y" }}</p>
+                <p>Местоположение: {{ post.location.name }}</p>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>В этой категории пока нет публикаций.</p>
+{% endif %}
+{% endblock %}

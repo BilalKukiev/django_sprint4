@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}
+{{ post.title }} | {% if post.location and post.location.is_published %}{{ post.location.name }} |{% endif %} {{ post.pub_date|date:"d E Y" }}
+{% endblock %}
+{% block content %}
+  <article>
+    {% if post.image %}
+      <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-fluid mb-3">
+    {% endif %}
+    <p>{{ post.pub_date|date:"d E Y" }} | {% if post.location and post.location.is_published %}{{ post.location.name }}{% else %}Планета Земля{% endif %}<br>
+      <small>От автора @{{ post.author.username }} в категории {% include "includes/category_link.html" %}</small></p>
+    <h3>{{ post.title }}</h3>
+    <p>{{ post.text|linebreaksbr }}</p>
+
+    {% if user == post.author %}
+    <div class="mt-3">
+      <a href="{% url 'blog:edit_post' post.id %}" class="btn btn-primary">Редактировать</a>
+      <a href="{% url 'blog:delete_post' post.id %}" class="btn btn-danger">Удалить</a>
+    </div>
+    {% endif %}
+  </article>
+
+  <section class="mt-5">
+    <h4>Комментарии ({{ comments.count }})</h4>
+    
+    {% if user.is_authenticated %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Добавить комментарий</h5>
+        <form method="post" action="{% url 'blog:add_comment' post.id %}">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-primary">Отправить</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <p><a href="{% url 'login' %}">Войдите</a>, чтобы оставить комментарий.</p>
+    {% endif %}
+
+    {% for comment in comments %}
+    <div class="card mb-2">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">
+          @{{ comment.author.username }} | {{ comment.created_at|date:"d E Y H:i" }}
+        </h6>
+        <p class="card-text">{{ comment.text|linebreaksbr }}</p>
+        
+        {% if user == comment.author %}
+        <div class="btn-group btn-group-sm">
+          <a href="{% url 'blog:edit_comment' post.id comment.id %}" class="btn btn-outline-secondary">Редактировать</a>
+          <a href="{% url 'blog:delete_comment' post.id comment.id %}" class="btn btn-outline-danger">Удалить</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <p>Пока нет комментариев.</p>
+    {% endfor %}
+  </section>
+{% endblock %}
